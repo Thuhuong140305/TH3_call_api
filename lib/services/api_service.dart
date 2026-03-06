@@ -13,13 +13,12 @@ class ApiService {
   static Future<List<Product>> fetchProducts(String category) async {
     final url = '$_base/$category';
     final uri = Uri.parse(url);
-
+    
     try {
       final resp = await http.get(uri);
       if (resp.statusCode != 200) {
         throw Exception('Server returned status code ${resp.statusCode}');
       }
-
       final body = json.decode(resp.body) as Map<String, dynamic>;
       final productsJson = body['products'] as List<dynamic>;
       return productsJson

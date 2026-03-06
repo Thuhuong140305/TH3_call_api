@@ -21,4 +21,25 @@ void main() {
     expect(find.text('smartphones'), findsOneWidget);
     expect(find.text('tablets'), findsOneWidget);
   });
+
+  testWidgets('ProductDetailScreen displays data', (WidgetTester tester) async {
+    // create a dummy product
+    final product = Product(
+      id: 42,
+      title: 'Test Product',
+      description: 'A product for testing',
+      price: 123.45,
+      thumbnail: '',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: ProductDetailScreen(product: product)),
+    );
+
+    // verify that details are shown
+    expect(find.text('Test Product'), findsOneWidget);
+    expect(find.text('A product for testing'), findsOneWidget);
+    expect(find.text('Price: \$123.45'), findsOneWidget);
+    expect(find.text('ID: 42'), findsOneWidget);
+  });
 }

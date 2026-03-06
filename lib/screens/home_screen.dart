@@ -101,7 +101,6 @@ class _ProductTabState extends State<ProductTab> {
       );
     }
 
-    // success
     final items = _products ?? [];
     return GridView.builder(
       padding: const EdgeInsets.all(8),
@@ -114,47 +113,112 @@ class _ProductTabState extends State<ProductTab> {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final p = items[index];
-        return Card(
-          elevation: 2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: p.thumbnail.isNotEmpty
-                    ? Image.network(
-                        p.thumbnail,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        errorBuilder: (c, e, s) => const Icon(Icons.broken_image),
-                      )
-                    : const SizedBox.shrink(),
+        return InkWell(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ProductDetailScreen(product: p),
               ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      p.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Text('Price: \$${p.price}'),
-                  ],
+            );
+          },
+          child: Card(
+            elevation: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: p.thumbnail.isNotEmpty
+                      ? Image.network(
+                          p.thumbnail,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          errorBuilder: (c, e, s) =>
+                              const Icon(Icons.broken_image),
+                        )
+                      : const SizedBox.shrink(),
                 ),
-              )
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        p.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        p.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text('Price: \$${p.price}'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+class ProductDetailScreen extends StatelessWidget {
+  final Product product;
+
+  const ProductDetailScreen({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(product.title),
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (product.thumbnail.isNotEmpty)
+                Center(
+                  child: Image.network(
+                    product.thumbnail,
+                    height: 200,
+                    fit: BoxFit.cover,
+                    errorBuilder: (c, e, s) =>
+                        const Icon(Icons.broken_image, size: 100),
+                  ),
+                ),
+              const SizedBox(height: 16),
+              Text(
+                product.title,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                product.description,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Price: \$${product.price}',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              Text('ID: ${product.id}'),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
